@@ -1,4 +1,5 @@
 using QuanLyTiemSuaXe.Data;
+using QuanLyTiemSuaXe.Helpers;
 
 namespace QuanLyTiemSuaXe.Forms;
 
@@ -10,30 +11,58 @@ public class FormNhacBaoDuong : Form
     public FormNhacBaoDuong()
     {
         Text = "Xe đến hạn bảo dưỡng";
-        Size = new Size(700, 420);
+        Size = new Size(860, 600);
+        MinimumSize = new Size(720, 480);
         StartPosition = FormStartPosition.CenterParent;
+        Theme.Ap(this);
 
         var dsDenHan = DataStore.DsXe
             .Where(x => x.SoKm - x.SoKmBaoDuongCuoi >= KmDinhKy
                      || x.NgayBaoDuongCuoi.AddMonths(ThangDinhKy) <= DateTime.Today)
             .Select(x => new
             {
-                BienSo = x.BienSo, ChuXe = x.ChuXe, SDT = x.SDT,
+                x.BienSo, x.LoaiXe, x.ChuXe, x.SDT,
                 KmDaChay = x.SoKm - x.SoKmBaoDuongCuoi,
-                NgayBaoDuongCuoi = x.NgayBaoDuongCuoi.ToString("dd/MM/yyyy")
+                x.NgayBaoDuongCuoi
             }).ToList();
 
-        var dgv = new DataGridView
+        var lblThongBao = new Label
         {
-            Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false,
-            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill, DataSource = dsDenHan
+            Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = Theme.FontCoBan,
+            Text = dsDenHan.Count > 0
+                ? $"Có {dsDenHan.Count} xe đến hạn bảo dưỡng. Điều kiện: chạy thêm từ {KmDinhKy:N0} km hoặc quá {ThangDinhKy} tháng kể từ lần bảo dưỡng cuối."
+                : $"Hiện chưa có xe nào đến hạn bảo dưỡng (điều kiện: chạy thêm từ {KmDinhKy:N0} km hoặc quá {ThangDinhKy} tháng).",
+            ForeColor = dsDenHan.Count > 0 ? Theme.Nguy : Theme.ChuMo
         };
-        var lbl = new Label
+        var theThongBao = new Card { Dock = DockStyle.Top, Height = 60 };
+        theThongBao.Controls.Add(lblThongBao);
+
+        var dgv = new DataGridView();
+        Theme.Bang(dgv);
+        dgv.DataSource = dsDenHan;
+        dgv.DataBindingComplete += (_, _) =>
         {
-            Dock = DockStyle.Top, Height = 30, Padding = new Padding(8, 8, 0, 0),
-            Text = $"Điều kiện: chạy thêm ≥ {KmDinhKy} km hoặc quá {ThangDinhKy} tháng. Có {dsDenHan.Count} xe đến hạn."
+            void Dat(string col, string h, string? fmt = null, bool phai = false)
+            {
+                var c = dgv.Columns[col];
+                if (c == null) return;
+                c.HeaderText = h;
+                if (fmt != null) c.DefaultCellStyle.Format = fmt;
+                if (phai) c.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+            Dat("BienSo", "Biển số"); Dat("LoaiXe", "Loại xe"); Dat("ChuXe", "Chủ xe"); Dat("SDT", "SĐT");
+            Dat("KmDaChay", "Km đã chạy từ lần bảo dưỡng cuối", "N0", true);
+            Dat("NgayBaoDuongCuoi", "Ngày bảo dưỡng cuối", "dd/MM/yyyy");
         };
-        Controls.Add(dgv);
-        Controls.Add(lbl);
+        var theBang = new Card { Dock = DockStyle.Fill, Padding = new Padding(1) };
+        theBang.Controls.Add(dgv);
+
+        var than = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 16, 20, 20) };
+        than.Controls.Add(theBang);
+        than.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 14 });
+        than.Controls.Add(theThongBao);
+
+        Controls.Add(than);
+        Controls.Add(Theme.TieuDe("Nhắc bảo dưỡng", "Danh sách xe cần liên hệ khách để bảo dưỡng định kỳ"));
     }
 }

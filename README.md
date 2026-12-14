@@ -18,9 +18,9 @@
 
 ## Chức năng chính
 
-1. **Quản lý xe:** thêm, xóa, xem danh sách xe (biển số, loại xe, chủ xe, SĐT, số km).
+1. **Quản lý xe:** thêm, xóa, xem danh sách xe (biển số, loại xe, chủ xe, SĐT, số km) và tìm kiếm nhanh theo biển số, chủ xe, SĐT.
 2. **Quản lý loại xe:** danh mục loại xe có sẵn để chọn, có thể thêm hoặc xóa.
-3. **Quản lý kho phụ tùng:** thêm phụ tùng mới, nhập thêm hàng, xem tồn kho và đơn giá.
+3. **Quản lý kho phụ tùng:** thêm phụ tùng mới, nhập thêm hàng, xem tồn kho và đơn giá; phụ tùng sắp hết hàng (tồn ≤ 5) được tô đỏ.
 4. **Lập phiếu sửa chữa:** chọn xe, chọn nhiều phụ tùng, nhập tiền công. Tổng tiền = phụ tùng + công, khi lưu phiếu kho tự trừ số lượng đã dùng.
 5. **Nhắc bảo dưỡng:** liệt kê xe đã chạy thêm từ 1.500 km hoặc quá 3 tháng kể từ lần bảo dưỡng cuối.
 
@@ -52,7 +52,8 @@ QuanLyTiemSuaXe/
 │   └── DataStore.cs            # Đọc/ghi SQLite, tạo bảng, nạp dữ liệu mẫu
 │
 ├── Helpers/
-│   └── Validator.cs            # Kiểm tra và chuẩn hóa dữ liệu nhập (Regex)
+│   ├── Validator.cs            # Kiểm tra và chuẩn hóa dữ liệu nhập (Regex)
+│   └── Theme.cs                # Màu sắc, font, kiểu nút/bảng/thẻ dùng chung cho giao diện
 │
 └── Forms/                      # Các màn hình
     ├── FormMain.cs             # Màn hình chính: quản lý xe, mở các form khác
@@ -105,6 +106,7 @@ Hoặc tải file `.zip` ở mục **Releases**, giải nén và chạy file `Qu
 
 ### 1. Thêm xe (màn hình chính)
 
+0. (Tùy chọn) Dùng ô **Tìm kiếm** phía trên bảng để lọc xe theo biển số, chủ xe, loại xe hoặc SĐT.
 1. Nhập **Biển số** theo dạng `59-X1 123.45` (có thể gõ liền `59x112345`, ứng dụng tự định dạng).
 2. Chọn **Loại xe** từ danh sách. Nếu chưa có, bấm nút **+** bên cạnh để thêm loại mới.
 3. Nhập **Chủ xe**, **SĐT**, **Số km** hiện tại của xe.

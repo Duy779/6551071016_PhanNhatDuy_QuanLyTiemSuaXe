@@ -9,41 +9,47 @@ public class FormLoaiXe : Form
 {
     readonly BindingList<LoaiXeMay> _ds = new(DataStore.DsLoaiXe);
     readonly ErrorProvider ep = new() { BlinkStyle = ErrorBlinkStyle.NeverBlink };
-    readonly DataGridView dgv = new()
-    {
-        Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false,
-        SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-        AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-    };
-    readonly TextBox txtTen = new() { Width = 220, MaxLength = 40, PlaceholderText = "Honda Wave Alpha" };
+    readonly DataGridView dgv = new();
+    readonly TextBox txtTen = new() { MaxLength = 40, PlaceholderText = "Honda Wave Alpha" };
 
     public FormLoaiXe()
     {
         Text = "Quản lý loại xe";
-        Size = new Size(520, 450);
+        Size = new Size(640, 600);
+        MinimumSize = new Size(560, 460);
         StartPosition = FormStartPosition.CenterParent;
+        Theme.Ap(this);
 
-        var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 60, Padding = new Padding(8) };
-        var btnThem = new Button { Text = "Thêm loại xe", AutoSize = true };
-        var btnXoa = new Button { Text = "Xóa", AutoSize = true };
+        var btnThem = Theme.Nut("Thêm loại xe");
+        var btnXoa = Theme.Nut("Xóa", KieuNut.Nguy);
         btnThem.Click += (_, _) => Them();
         btnXoa.Click += (_, _) => Xoa();
-        top.Controls.AddRange(new Control[]
-        {
-            new Label { Text = "Tên loại xe", AutoSize = true, Margin = new Padding(6, 6, 0, 0) },
-            txtTen, btnThem, btnXoa
-        });
         AcceptButton = btnThem;
+
+        var theNhap = new Card { Dock = DockStyle.Top, Height = 98 };
+        theNhap.Controls.Add(Theme.LuoiNhap(new (string, Control, float)[]
+        {
+            ("Tên loại xe", txtTen, 100f)
+        }, btnThem, btnXoa));
+        ep.SetIconPadding(txtTen, -22);
         txtTen.TextChanged += (_, _) => ep.SetError(txtTen, "");
 
+        Theme.Bang(dgv);
         dgv.DataSource = _ds;
         dgv.DataBindingComplete += (_, _) =>
         {
             if (dgv.Columns["Ten"] != null) dgv.Columns["Ten"]!.HeaderText = "Tên loại xe";
         };
+        var theBang = new Card { Dock = DockStyle.Fill, Padding = new Padding(1) };
+        theBang.Controls.Add(dgv);
 
-        Controls.Add(dgv);
-        Controls.Add(top);
+        var than = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 16, 20, 20) };
+        than.Controls.Add(theBang);
+        than.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 14 });
+        than.Controls.Add(theNhap);
+
+        Controls.Add(than);
+        Controls.Add(Theme.TieuDe("Quản lý loại xe", "Danh mục loại xe dùng để chọn khi thêm xe"));
     }
 
     void Them()
